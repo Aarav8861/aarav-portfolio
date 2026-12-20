@@ -243,10 +243,9 @@ const Work = () => {
           trigger: ".work-section",
           start: "top top",
           end: () => `+=${getMobileTranslateX()}`,
-          scrub: 0.35,
+          scrub: 0.25,
           pin: true,
           pinSpacing: true,
-          pinType: "transform",
           anticipatePin: 1,
           invalidateOnRefresh: true,
           id: "work-mobile",
@@ -259,15 +258,23 @@ const Work = () => {
       });
 
       let roTimer: number | undefined;
+      let lastHeight = 0;
       const scheduleRefresh = () => {
         if (roTimer) window.clearTimeout(roTimer);
-        roTimer = window.setTimeout(() => ScrollTrigger.refresh(), 180);
+        roTimer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
       };
 
       const smoothContent = document.getElementById("smooth-content");
       const ro =
         typeof ResizeObserver !== "undefined" && smoothContent
-          ? new ResizeObserver(scheduleRefresh)
+          ? new ResizeObserver((entries) => {
+              const h = entries[0]?.contentRect.height ?? 0;
+              // Ignore tiny mobile address-bar jitter; only refresh on real layout shifts
+              if (Math.abs(h - lastHeight) > 40) {
+                lastHeight = h;
+                scheduleRefresh();
+              }
+            })
           : null;
       if (ro && smoothContent) ro.observe(smoothContent);
 
