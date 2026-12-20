@@ -216,11 +216,11 @@
   .work-section {
     height: auto;
     min-height: auto;
-    overflow: visible;
-    padding: 56px 0 32px;
+    overflow: hidden;
+    padding: 56px 0 36px;
   }
   .work-section h2 {
-    margin: 0 0 24px 0;
+    margin: 0 0 20px 0;
     font-size: clamp(32px, 8.5vw, 48px);
   }
   .work-container {
@@ -228,11 +228,18 @@
     height: auto;
   }
   .work-flex {
-    flex-direction: column;
+    flex-direction: row;
     height: auto;
     margin-left: 0;
-    padding-right: 0;
+    padding-right: 24px;
+    padding-bottom: 14px;
     gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(194, 164, 255, 0.4) transparent;
   }
   .work-flex::before,
   .work-flex::after {
@@ -243,14 +250,17 @@
   }
   .work-box,
   .work-flex .work-box:nth-child(even) {
-    width: 100%;
+    flex: 0 0 84vw;
+    max-width: 380px;
+    width: 84vw;
+    scroll-snap-align: start;
     flex-direction: column;
     padding: 24px 20px;
     gap: 18px;
     border-right: none;
-    border: 1px solid rgba(194, 164, 255, 0.2);
+    border: 1px solid rgba(194, 164, 255, 0.22);
     border-radius: 16px;
-    background: rgba(18, 13, 28, 0.55);
+    background: rgba(18, 13, 28, 0.62);
   }
   .work-title {
     margin-bottom: 12px;
@@ -267,7 +277,7 @@
     line-height: 1.5;
   }
   .work-image img {
-    max-height: 220px;
+    max-height: 200px;
     width: 100%;
   }
 }

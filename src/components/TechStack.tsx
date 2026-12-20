@@ -358,6 +358,7 @@ const TechStack = () => {
         >
           <Canvas
             shadows
+            dpr={[1, 1.5]}
             gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
             camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
             onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
@@ -413,6 +414,7 @@ const TechStack = () => {
               return (
                 <div
                   key={row.num}
+                  className="techstack-row"
                   onMouseEnter={() => setHoveredRow(row.num)}
                   onMouseLeave={() => setHoveredRow(null)}
                   style={{
@@ -451,6 +453,7 @@ const TechStack = () => {
                     {row.title}
                   </strong>
                   <span
+                    className="techstack-row-items"
                     style={{
                       fontSize: 14,
                       lineHeight: 1.6,

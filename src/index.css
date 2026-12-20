@@ -118,6 +118,15 @@ body {
 }
 @media screen and (max-width: 900px) {
   .techstack h2 {
-    font-size: 40px;
+    font-size: 32px;
+  }
+  .techstack-row {
+    grid-template-columns: 36px 1fr !important;
+    gap: 8px 12px !important;
+    padding: 18px 8px !important;
+  }
+  .techstack-row-items {
+    grid-column: 2 / -1;
+    font-size: 13px !important;
   }
 }

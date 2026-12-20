@@ -120,7 +120,7 @@ const Career = () => {
                   </div>
                 </div>
 
-                <div style={{ width: "44%" }}>
+                <div className="career-detail">
                   <p style={{ width: "100%", marginBottom: 10 }}>{role.summary}</p>
                   <button
                     type="button"

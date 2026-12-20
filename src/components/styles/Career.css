@@ -46,6 +46,10 @@
   font-weight: 300;
   margin: 0;
 }
+.career-detail {
+  width: 44%;
+  box-sizing: border-box;
+}
 .career-info-in {
   display: flex;
   width: 40%;
@@ -173,7 +177,8 @@
     margin-bottom: 70px;
   }
   .career-info-in,
-  .career-info-box p {
+  .career-info-box p,
+  .career-detail {
     width: 100%;
     padding-left: 10%;
     box-sizing: border-box;
@@ -202,7 +207,8 @@
     font-size: 33px;
   }
   .career-info-in,
-  .career-info-box p {
+  .career-info-box p,
+  .career-detail {
     padding-left: 5%;
   }
   .career-section {
