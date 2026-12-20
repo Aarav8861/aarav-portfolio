@@ -217,9 +217,8 @@
     height: 100vh;
     min-height: 100vh;
     overflow: hidden;
-    padding: 72px 0 24px;
-    display: flex;
-    align-items: center;
+    padding: 0;
+    box-sizing: border-box;
   }
   .work-section h2 {
     margin: 0 0 18px 0;
@@ -227,7 +226,11 @@
   }
   .work-container {
     align-content: normal;
-    height: auto;
+    justify-content: center;
+    height: 100%;
+    padding-top: 64px;
+    padding-bottom: 24px;
+    box-sizing: border-box;
     width: 100%;
   }
   .work-flex {

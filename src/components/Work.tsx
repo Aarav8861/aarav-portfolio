@@ -243,9 +243,10 @@ const Work = () => {
           trigger: ".work-section",
           start: "top top",
           end: () => `+=${getMobileTranslateX()}`,
-          scrub: true,
+          scrub: 0.35,
           pin: true,
           pinSpacing: true,
+          pinType: "transform",
           anticipatePin: 1,
           invalidateOnRefresh: true,
           id: "work-mobile",
@@ -257,12 +258,29 @@ const Work = () => {
         ease: "none",
       });
 
+      let roTimer: number | undefined;
+      const scheduleRefresh = () => {
+        if (roTimer) window.clearTimeout(roTimer);
+        roTimer = window.setTimeout(() => ScrollTrigger.refresh(), 180);
+      };
+
+      const smoothContent = document.getElementById("smooth-content");
+      const ro =
+        typeof ResizeObserver !== "undefined" && smoothContent
+          ? new ResizeObserver(scheduleRefresh)
+          : null;
+      if (ro && smoothContent) ro.observe(smoothContent);
+
+      window.addEventListener("load", scheduleRefresh);
       const t1 = window.setTimeout(() => ScrollTrigger.refresh(), 400);
-      const t2 = window.setTimeout(() => ScrollTrigger.refresh(), 1000);
+      const t2 = window.setTimeout(() => ScrollTrigger.refresh(), 1200);
 
       return () => {
+        window.removeEventListener("load", scheduleRefresh);
+        if (roTimer) window.clearTimeout(roTimer);
         window.clearTimeout(t1);
         window.clearTimeout(t2);
+        ro?.disconnect();
         mobileTl.kill();
         ScrollTrigger.getById("work-mobile")?.kill();
       };
