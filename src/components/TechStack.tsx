@@ -1,11 +1,10 @@
 import * as THREE from "three";
 import { useRef, useMemo, useState, useEffect } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { EffectComposer, N8AO } from "@react-three/postprocessing";
 import {
   BallCollider,
-  CuboidCollider,
   Physics,
   RigidBody,
   CylinderCollider,
@@ -109,7 +108,7 @@ function createTechTexture(item: StackBadge): THREE.CanvasTexture {
 const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
 
 const spheres = [...Array(30)].map(() => ({
-  scale: [0.72, 1, 0.82, 1, 0.94][Math.floor(Math.random() * 5)],
+  scale: [0.7, 1, 0.8, 1, 1][Math.floor(Math.random() * 5)],
 }));
 
 type SphereProps = {
@@ -132,26 +131,26 @@ function SphereGeo({
   useFrame((_state, delta) => {
     if (!isActive || !api.current) return;
     delta = Math.min(0.1, delta);
-    const pos = api.current.translation();
-    // Organic floating central pull so spheres cluster fluidly in the center
-    const fx = -48 * delta * scale;
-    const fy = -92 * delta * scale;
-    const fz = -65 * delta * scale;
     const impulse = vec
-      .copy(pos)
+      .copy(api.current.translation())
       .normalize()
-      .multiply(new THREE.Vector3(fx, fy, fz));
+      .multiply(
+        new THREE.Vector3(
+          -50 * delta * scale,
+          -150 * delta * scale,
+          -50 * delta * scale
+        )
+      );
 
     api.current.applyImpulse(impulse, true);
   });
 
   return (
     <RigidBody
-      linearDamping={0.82}
-      angularDamping={0.18}
+      linearDamping={0.75}
+      angularDamping={0.15}
       friction={0.2}
-      restitution={0.35}
-      position={[r(12), r(6), r(4)]}
+      position={[r(20), r(20) - 25, r(20) - 10]}
       ref={api}
       colliders={false}
     >
@@ -169,29 +168,6 @@ function SphereGeo({
         material={material}
         rotation={[0.3, 1, 1]}
       />
-    </RigidBody>
-  );
-}
-
-function BoundsWalls() {
-  const { viewport } = useThree();
-  // Safe inner margins at the closest sphere plane (z ≈ +3.2) so spheres never clip canvas edges
-  const halfW = Math.max(4.5, viewport.width * 0.37);
-  const topY = Math.max(2.6, viewport.height * 0.25);
-  const bottomY = -Math.max(3.2, viewport.height * 0.34);
-  const thickness = 1;
-
-  return (
-    <RigidBody type="fixed" colliders={false} restitution={0.35} friction={0.1}>
-      {/* Top & bottom walls */}
-      <CuboidCollider args={[30, thickness, 12]} position={[0, topY + thickness, 0]} />
-      <CuboidCollider args={[30, thickness, 12]} position={[0, bottomY - thickness, 0]} />
-      {/* Left & right walls */}
-      <CuboidCollider args={[thickness, 20, 12]} position={[-halfW - thickness, 0, 0]} />
-      <CuboidCollider args={[thickness, 20, 12]} position={[halfW + thickness, 0, 0]} />
-      {/* Front & back depth walls so spheres never approach camera and slice */}
-      <CuboidCollider args={[30, 20, thickness]} position={[0, 0, 3.2 + thickness]} />
-      <CuboidCollider args={[30, 20, thickness]} position={[0, 0, -4.2 - thickness]} />
     </RigidBody>
   );
 }
@@ -282,10 +258,10 @@ const TechStack = () => {
       <div
         style={{
           position: mode === "spheres" ? "absolute" : "relative",
-          top: mode === "spheres" ? 68 : undefined,
+          top: mode === "spheres" ? 112 : undefined,
           left: mode === "spheres" ? "50%" : undefined,
           transform: mode === "spheres" ? "translateX(-50%)" : undefined,
-          paddingTop: mode === "list" ? 96 : 0,
+          paddingTop: mode === "list" ? 112 : 0,
           margin: mode === "list" ? "0 auto 36px" : undefined,
           zIndex: 20,
           width: "min(1160px, calc(100% - 64px))",
@@ -383,7 +359,7 @@ const TechStack = () => {
           <Canvas
             shadows
             gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
-            camera={{ position: [0, 0, 28], fov: 34, near: 1, far: 100 }}
+            camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
             onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
             className="tech-canvas"
             style={{ width: "100%", height: "100%" }}
@@ -399,7 +375,6 @@ const TechStack = () => {
             />
             <directionalLight position={[0, 5, -4]} intensity={2} />
             <Physics gravity={[0, 0, 0]}>
-              <BoundsWalls />
               <Pointer isActive={isActive} />
               {spheres.map((props, i) => (
                 <SphereGeo
