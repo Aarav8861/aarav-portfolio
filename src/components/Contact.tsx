@@ -21,8 +21,8 @@ const Contact = () => {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: "clamp(32px, 5vw, 72px)",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+            gap: "clamp(28px, 5vw, 72px)",
             alignItems: "center",
           }}
         >
