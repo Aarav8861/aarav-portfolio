@@ -226,6 +226,42 @@ const Work = () => {
       };
     });
 
+    mm.add("(max-width: 1024px)", () => {
+      function getMobileTranslateX() {
+        const flex = document.querySelector(".work-flex") as HTMLElement | null;
+        if (!flex) return 0;
+        const containerWidth = flex.parentElement?.getBoundingClientRect().width || window.innerWidth;
+        return Math.max(0, flex.scrollWidth - containerWidth + 24);
+      }
+
+      const mobileTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".work-section",
+          start: "top top",
+          end: () => `+=${Math.max(400, getMobileTranslateX())}`,
+          scrub: true,
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          id: "work-mobile",
+        },
+      });
+
+      mobileTl.to(".work-flex", {
+        x: () => -getMobileTranslateX(),
+        ease: "none",
+      });
+
+      const mobileTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+
+      return () => {
+        window.clearTimeout(mobileTimer);
+        mobileTl.kill();
+        ScrollTrigger.getById("work-mobile")?.kill();
+      };
+    });
+
     return () => {
       mm.revert();
     };

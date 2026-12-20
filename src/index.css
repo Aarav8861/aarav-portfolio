@@ -111,6 +111,18 @@ body {
   text-transform: uppercase;
 }
 
+.techstack-row-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(194, 164, 255, 0.72), rgba(194, 164, 255, 0.12), transparent);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
 @media screen and (min-width: 768px) {
   body {
     --cWidth: 94%;

@@ -207,8 +207,11 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
 
 const TechStack = () => {
   const [isActive, setIsActive] = useState(false);
-  const [mode, setMode] = useState<"spheres" | "list">("spheres");
+  const [mode, setMode] = useState<"spheres" | "list">(() =>
+    typeof window !== "undefined" && window.innerWidth <= 1024 ? "list" : "spheres"
+  );
   const [hoveredRow, setHoveredRow] = useState<string | null>(null);
+  const [listRevealed, setListRevealed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -218,7 +221,9 @@ const TechStack = () => {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        setIsActive(entries[0]?.isIntersecting ?? false);
+        const visible = entries[0]?.isIntersecting ?? false;
+        setIsActive(visible);
+        if (visible) setListRevealed(true);
       },
       { threshold: 0.15 }
     );
@@ -408,16 +413,18 @@ const TechStack = () => {
           }}
         >
           <div style={{ borderTop: "1px solid rgba(194, 164, 255, 0.2)" }}>
-            {STACK_ROWS.map((row) => {
+            {STACK_ROWS.map((row, idx) => {
               const dimmed = hoveredRow !== null && hoveredRow !== row.num;
               const active = hoveredRow === row.num;
               return (
                 <div
                   key={row.num}
-                  className="techstack-row"
+                  className={`techstack-row ${listRevealed ? "is-revealed" : ""}`}
                   onMouseEnter={() => setHoveredRow(row.num)}
                   onMouseLeave={() => setHoveredRow(null)}
+                  onClick={() => setHoveredRow(active ? null : row.num)}
                   style={{
+                    position: "relative",
                     display: "grid",
                     gridTemplateColumns: "64px 240px 1fr",
                     alignItems: "center",
@@ -425,13 +432,21 @@ const TechStack = () => {
                     padding: "24px 16px",
                     borderBottom: "1px solid rgba(194, 164, 255, 0.16)",
                     background: active
-                      ? "linear-gradient(90deg, rgba(194, 164, 255, 0.11), transparent 75%)"
+                      ? "linear-gradient(90deg, rgba(194, 164, 255, 0.14), transparent 78%)"
                       : "transparent",
-                    opacity: dimmed ? 0.42 : 1,
-                    transition: "opacity 0.25s ease, background 0.25s ease, padding 0.25s ease",
+                    opacity: listRevealed ? (dimmed ? 0.42 : 1) : 0,
+                    transform: listRevealed ? "translateY(0)" : "translateY(20px)",
+                    transition: `opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) ${idx * 75}ms, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) ${idx * 75}ms, background 0.25s ease, padding 0.25s ease`,
                     paddingLeft: active ? 26 : 16,
                   }}
                 >
+                  <span
+                    className="techstack-row-sweep"
+                    style={{
+                      transform: listRevealed ? "scaleX(1)" : "scaleX(0)",
+                      transitionDelay: `${idx * 90 + 120}ms`,
+                    }}
+                  />
                   <span
                     style={{
                       fontFamily: "monospace",
