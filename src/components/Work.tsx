@@ -227,69 +227,46 @@ const Work = () => {
     });
 
     mm.add("(max-width: 1024px)", () => {
-      function getMobileTranslateX() {
-        const box = document.getElementsByClassName("work-box");
-        const container = document.querySelector(".work-container");
-        if (!box.length || !container) return 0;
-        const rect = box[0].getBoundingClientRect();
+      const section = document.querySelector(".work-section") as HTMLElement | null;
+      const container = document.querySelector(".work-container") as HTMLElement | null;
+      const flex = document.querySelector(".work-flex") as HTMLElement | null;
+      if (!section || !container || !flex) return;
+
+      let rafId = 0;
+
+      const update = () => {
+        rafId = 0;
+        const boxes = flex.getElementsByClassName("work-box");
+        if (!boxes.length) return;
+        const rect = boxes[0].getBoundingClientRect();
         const gap = 16;
-        const totalWidth = (rect.width + gap) * box.length - gap;
+        const totalWidth = (rect.width + gap) * boxes.length - gap;
         const visibleWidth = container.getBoundingClientRect().width;
-        return Math.max(200, totalWidth - visibleWidth + 16);
-      }
+        const maxShift = Math.max(0, totalWidth - visibleWidth + 24);
 
-      const mobileTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".work-section",
-          start: "top top",
-          end: () => `+=${getMobileTranslateX()}`,
-          scrub: 0.25,
-          pin: true,
-          pinSpacing: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          id: "work-mobile",
-        },
-      });
-
-      mobileTl.to(".work-flex", {
-        x: () => -getMobileTranslateX(),
-        ease: "none",
-      });
-
-      let roTimer: number | undefined;
-      let lastHeight = 0;
-      const scheduleRefresh = () => {
-        if (roTimer) window.clearTimeout(roTimer);
-        roTimer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+        const sRect = section.getBoundingClientRect();
+        const scrollSpan = Math.max(1, section.offsetHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, -sRect.top / scrollSpan));
+        flex.style.transform = `translate3d(${(-progress * maxShift).toFixed(2)}px, 0, 0)`;
       };
 
-      const smoothContent = document.getElementById("smooth-content");
-      const ro =
-        typeof ResizeObserver !== "undefined" && smoothContent
-          ? new ResizeObserver((entries) => {
-              const h = entries[0]?.contentRect.height ?? 0;
-              // Ignore tiny mobile address-bar jitter; only refresh on real layout shifts
-              if (Math.abs(h - lastHeight) > 40) {
-                lastHeight = h;
-                scheduleRefresh();
-              }
-            })
-          : null;
-      if (ro && smoothContent) ro.observe(smoothContent);
+      const onScroll = () => {
+        if (!rafId) rafId = window.requestAnimationFrame(update);
+      };
 
-      window.addEventListener("load", scheduleRefresh);
-      const t1 = window.setTimeout(() => ScrollTrigger.refresh(), 400);
-      const t2 = window.setTimeout(() => ScrollTrigger.refresh(), 1200);
+      update();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("touchmove", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+      const t1 = window.setTimeout(update, 300);
 
       return () => {
-        window.removeEventListener("load", scheduleRefresh);
-        if (roTimer) window.clearTimeout(roTimer);
         window.clearTimeout(t1);
-        window.clearTimeout(t2);
-        ro?.disconnect();
-        mobileTl.kill();
-        ScrollTrigger.getById("work-mobile")?.kill();
+        if (rafId) window.cancelAnimationFrame(rafId);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("touchmove", onScroll);
+        window.removeEventListener("resize", onScroll);
+        flex.style.transform = "";
       };
     });
 

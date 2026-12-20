@@ -128,6 +128,13 @@ body {
     --cWidth: 94%;
   }
 }
+@media screen and (max-width: 1024px) {
+  body,
+  .main-body {
+    overflow-x: clip !important;
+  }
+}
+
 @media screen and (max-width: 900px) {
   .techstack h2 {
     font-size: 32px;
