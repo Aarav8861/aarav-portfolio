@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d172c"/>
+      <stop offset="100%" stop-color="#070a12"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect x="28" y="28" width="744" height="444" rx="18" fill="none" stroke="#74a8ff" stroke-opacity="0.28" stroke-width="2"/>
+  <text x="58" y="80" fill="#74a8ff" font-family="monospace" font-size="16" letter-spacing="3">02 / BARCLAYS · PAYMENTS TECH</text>
+  <text x="58" y="132" fill="#ffffff" font-family="sans-serif" font-size="40" font-weight="700">Global Payment Rails</text>
+  <text x="58" y="168" fill="#b4c2d8" font-family="sans-serif" font-size="19">+60% File Processing · 50K+ Daily Kafka Events · 99.95% Uptime</text>
+  <g font-family="monospace" font-size="14" fill="#eef4ff">
+    <rect x="58" y="220" width="210" height="86" rx="10" fill="#12213d" stroke="#74a8ff" stroke-opacity="0.4"/>
+    <text x="163" y="254" text-anchor="middle" fill="#74a8ff">5+ GLOBAL RAILS</text>
+    <text x="163" y="280" text-anchor="middle" font-size="12">PAIN.001 · MT103 · CHAPS/FPS</text>
+    <rect x="295" y="220" width="210" height="86" rx="10" fill="#12213d" stroke="#74a8ff" stroke-opacity="0.4"/>
+    <text x="400" y="254" text-anchor="middle" fill="#74a8ff">JAVA 21 + SPRING</text>
+    <text x="400" y="280" text-anchor="middle" font-size="12">IBAN Match · Masking · Batch</text>
+    <rect x="532" y="220" width="210" height="86" rx="10" fill="#12213d" stroke="#7ee3a8" stroke-opacity="0.6"/>
+    <text x="637" y="254" text-anchor="middle" fill="#7ee3a8">90% COVERAGE</text>
+    <text x="637" y="280" text-anchor="middle" font-size="12">-35% MTTR · -30% Defects</text>
+  </g>
+  <text x="58" y="425" fill="#8ea4c4" font-family="monospace" font-size="14">Java 21 · Spring Boot · Kafka · PostgreSQL · AWS · Docker · K8s</text>
+</svg>

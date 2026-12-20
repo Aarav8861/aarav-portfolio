@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#19102a"/>
+      <stop offset="100%" stop-color="#09070f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect x="28" y="28" width="744" height="444" rx="18" fill="none" stroke="#c2a4ff" stroke-opacity="0.28" stroke-width="2"/>
+  <text x="58" y="80" fill="#c2a4ff" font-family="monospace" font-size="16" letter-spacing="3">03 / MULTI-AGENT + GNN + RL</text>
+  <text x="58" y="132" fill="#ffffff" font-family="sans-serif" font-size="40" font-weight="700">PRISMA Risk Platform</text>
+  <text x="58" y="168" fill="#c5bbd4" font-family="sans-serif" font-size="19">Solvency Risk · Contagion Detection Across Transaction Graphs</text>
+  <g font-family="monospace" font-size="13" fill="#efeaff">
+    <rect x="58" y="220" width="160" height="82" rx="10" fill="#23163b" stroke="#c2a4ff" stroke-opacity="0.45"/>
+    <text x="138" y="256" text-anchor="middle" fill="#c2a4ff">ANOMALY AGENT</text>
+    <text x="138" y="278" text-anchor="middle" font-size="11">GNN Contagion</text>
+    <rect x="234" y="220" width="160" height="82" rx="10" fill="#23163b" stroke="#c2a4ff" stroke-opacity="0.45"/>
+    <text x="314" y="256" text-anchor="middle" fill="#c2a4ff">COMPLIANCE</text>
+    <text x="314" y="278" text-anchor="middle" font-size="11">Policy Validation</text>
+    <rect x="410" y="220" width="160" height="82" rx="10" fill="#23163b" stroke="#c2a4ff" stroke-opacity="0.45"/>
+    <text x="490" y="256" text-anchor="middle" fill="#c2a4ff">RL MITIGATION</text>
+    <text x="490" y="278" text-anchor="middle" font-size="11">Action Planning</text>
+    <rect x="586" y="220" width="156" height="82" rx="10" fill="#23163b" stroke="#69d7ff" stroke-opacity="0.55"/>
+    <text x="664" y="256" text-anchor="middle" fill="#69d7ff">EXEC REPORT</text>
+    <text x="664" y="278" text-anchor="middle" font-size="11">End-to-End Flow</text>
+  </g>
+  <text x="58" y="425" fill="#9f93b0" font-family="monospace" font-size="14">Python · FastAPI · React · MCP · LangGraph · GNNs · RL</text>
+</svg>
