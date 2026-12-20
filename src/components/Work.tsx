@@ -228,17 +228,21 @@ const Work = () => {
 
     mm.add("(max-width: 1024px)", () => {
       function getMobileTranslateX() {
-        const flex = document.querySelector(".work-flex") as HTMLElement | null;
-        if (!flex) return 0;
-        const containerWidth = flex.parentElement?.getBoundingClientRect().width || window.innerWidth;
-        return Math.max(0, flex.scrollWidth - containerWidth + 24);
+        const box = document.getElementsByClassName("work-box");
+        const container = document.querySelector(".work-container");
+        if (!box.length || !container) return 0;
+        const rect = box[0].getBoundingClientRect();
+        const gap = 16;
+        const totalWidth = (rect.width + gap) * box.length - gap;
+        const visibleWidth = container.getBoundingClientRect().width;
+        return Math.max(200, totalWidth - visibleWidth + 16);
       }
 
       const mobileTl = gsap.timeline({
         scrollTrigger: {
           trigger: ".work-section",
           start: "top top",
-          end: () => `+=${Math.max(400, getMobileTranslateX())}`,
+          end: () => `+=${getMobileTranslateX()}`,
           scrub: true,
           pin: true,
           pinSpacing: true,
@@ -253,10 +257,12 @@ const Work = () => {
         ease: "none",
       });
 
-      const mobileTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+      const t1 = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+      const t2 = window.setTimeout(() => ScrollTrigger.refresh(), 1000);
 
       return () => {
-        window.clearTimeout(mobileTimer);
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
         mobileTl.kill();
         ScrollTrigger.getById("work-mobile")?.kill();
       };

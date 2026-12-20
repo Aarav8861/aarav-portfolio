@@ -214,10 +214,10 @@
 } */
 @media only screen and (max-width: 1024px) {
   .work-section {
-    height: 100svh;
-    min-height: 100svh;
+    height: 100vh;
+    min-height: 100vh;
     overflow: hidden;
-    padding: 72px 0 28px;
+    padding: 72px 0 24px;
     display: flex;
     align-items: center;
   }
@@ -233,10 +233,10 @@
   .work-flex {
     flex-direction: row;
     flex-wrap: nowrap;
-    width: max-content;
+    width: 100%;
     height: auto;
     margin-left: 0;
-    padding-right: 32px;
+    padding-right: 24px;
     padding-bottom: 4px;
     gap: 16px;
     overflow: visible;

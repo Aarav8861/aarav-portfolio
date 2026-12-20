@@ -231,6 +231,11 @@ const TechStack = () => {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 100);
+    return () => window.clearTimeout(id);
+  }, [mode]);
+
   const materials = useMemo(() => {
     return AARAV_STACK.map((item) => {
       const texture = createTechTexture(item);
@@ -252,11 +257,13 @@ const TechStack = () => {
       className="techstack"
       style={{
         position: "relative",
-        zIndex: 2,
-        height: "100vh",
-        minHeight: "100vh",
+        zIndex: 6,
+        backgroundColor: "var(--backgroundColor)",
+        height: mode === "list" ? "auto" : "100vh",
+        minHeight: mode === "list" ? "auto" : "100vh",
+        paddingBottom: mode === "list" ? 80 : 0,
         width: "100%",
-        overflow: "visible",
+        overflow: mode === "list" ? "visible" : "hidden",
       }}
     >
       {/* Use relative flow in INDEX VIEW and absolute overlay in 3D SPHERES so zero overlap can happen */}
