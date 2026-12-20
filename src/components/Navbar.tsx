@@ -14,6 +14,7 @@ const Navbar = () => {
   const [clock, setClock] = useState("");
   const [soundOn, setSoundOn] = useState(false);
   const audioRef = useRef<AudioRig | null>(null);
+  const mp3Ref = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const updateClock = () => {
@@ -65,6 +66,10 @@ const Navbar = () => {
     window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("resize", onResize);
+      if (mp3Ref.current) {
+        mp3Ref.current.pause();
+        mp3Ref.current = null;
+      }
       const rig = audioRef.current;
       if (rig) {
         rig.master.gain.setTargetAtTime(0, rig.context.currentTime, 0.08);
@@ -75,10 +80,30 @@ const Navbar = () => {
 
   const toggleSound = async () => {
     if (soundOn) {
+      if (mp3Ref.current) {
+        mp3Ref.current.pause();
+      }
       const rig = audioRef.current;
       if (rig) rig.master.gain.setTargetAtTime(0, rig.context.currentTime, 0.45);
       setSoundOn(false);
       return;
+    }
+    // Try user's custom /ambient.mp3 first; fall back to ambient synth pad
+    try {
+      const check = await fetch("/ambient.mp3", { method: "HEAD" });
+      if (check.ok && (check.headers.get("content-type") || "").startsWith("audio")) {
+        if (!mp3Ref.current) {
+          const el = new Audio("/ambient.mp3");
+          el.loop = true;
+          el.volume = 0.35;
+          mp3Ref.current = el;
+        }
+        await mp3Ref.current.play();
+        setSoundOn(true);
+        return;
+      }
+    } catch {
+      // Fall back to synthesized pad
     }
     try {
       let rig = audioRef.current;
