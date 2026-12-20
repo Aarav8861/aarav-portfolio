@@ -11,17 +11,6 @@ const About = () => {
   return (
     <div className="about-section" id="about">
       <div className="about-me">
-        <div
-          style={{
-            fontFamily: "monospace",
-            fontSize: 11,
-            letterSpacing: "0.18em",
-            color: "#c2a4ff",
-            marginBottom: 10,
-          }}
-        >
-          01 · MISSION BRIEFING
-        </div>
         <h3 className="title">About Me</h3>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "12px 0 18px" }}>
