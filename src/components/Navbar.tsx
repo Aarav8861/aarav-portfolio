@@ -12,7 +12,7 @@ type AudioRig = { context: AudioContext; master: GainNode };
 
 const Navbar = () => {
   const [clock, setClock] = useState("");
-  const [soundOn, setSoundOn] = useState(true);
+  const [soundOn, setSoundOn] = useState(false);
   const audioRef = useRef<AudioRig | null>(null);
   const mp3Ref = useRef<HTMLAudioElement | null>(null);
   const userMutedRef = useRef(false);
@@ -157,22 +157,27 @@ const Navbar = () => {
 
   useEffect(() => {
     let unlocked = false;
-    const tryUnlock = async () => {
+    const tryUnlock = async (e?: Event) => {
       if (unlocked || userMutedRef.current) return;
+      const target = e?.target as HTMLElement | null;
+      if (target?.closest?.("[data-sound-toggle]")) return;
       const ok = await startAudio();
       if (ok) {
         unlocked = true;
         window.removeEventListener("pointerdown", tryUnlock);
+        window.removeEventListener("click", tryUnlock);
         window.removeEventListener("touchstart", tryUnlock);
         window.removeEventListener("keydown", tryUnlock);
       }
     };
     void tryUnlock();
     window.addEventListener("pointerdown", tryUnlock, { passive: true });
+    window.addEventListener("click", tryUnlock, { passive: true });
     window.addEventListener("touchstart", tryUnlock, { passive: true });
     window.addEventListener("keydown", tryUnlock);
     return () => {
       window.removeEventListener("pointerdown", tryUnlock);
+      window.removeEventListener("click", tryUnlock);
       window.removeEventListener("touchstart", tryUnlock);
       window.removeEventListener("keydown", tryUnlock);
     };
@@ -220,6 +225,7 @@ const Navbar = () => {
               onClick={toggleSound}
               aria-pressed={soundOn}
               data-cursor="disable"
+              data-sound-toggle="true"
               style={{
                 background: "transparent",
                 border: "1px solid rgba(194,164,255,0.35)",
