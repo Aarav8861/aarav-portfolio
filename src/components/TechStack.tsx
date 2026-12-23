@@ -207,9 +207,7 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
 
 const TechStack = () => {
   const [isActive, setIsActive] = useState(false);
-  const [mode, setMode] = useState<"spheres" | "list">(() =>
-    typeof window !== "undefined" && window.innerWidth <= 1024 ? "list" : "spheres"
-  );
+  const [mode, setMode] = useState<"spheres" | "list">("spheres");
   const [hoveredRow, setHoveredRow] = useState<string | null>(null);
   const [listRevealed, setListRevealed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);

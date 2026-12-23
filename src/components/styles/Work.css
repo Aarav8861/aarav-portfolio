@@ -256,8 +256,7 @@
   .work-flex:hover .work-box:not(:hover) {
     opacity: 1;
   }
-  .work-box,
-  .work-flex .work-box:nth-child(even) {
+  .work-box {
     flex: 0 0 82vw;
     max-width: 360px;
     width: 82vw;
@@ -268,6 +267,9 @@
     border: 1px solid rgba(194, 164, 255, 0.22);
     border-radius: 16px;
     background: rgba(18, 13, 28, 0.65);
+  }
+  .work-flex .work-box:nth-child(even) {
+    flex-direction: column-reverse;
   }
   .work-title {
     margin-bottom: 10px;
