@@ -12,9 +12,10 @@ type AudioRig = { context: AudioContext; master: GainNode };
 
 const Navbar = () => {
   const [clock, setClock] = useState("");
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const audioRef = useRef<AudioRig | null>(null);
   const mp3Ref = useRef<HTMLAudioElement | null>(null);
+  const userMutedRef = useRef(false);
 
   useEffect(() => {
     const updateClock = () => {
@@ -78,32 +79,27 @@ const Navbar = () => {
     };
   }, []);
 
-  const toggleSound = async () => {
-    if (soundOn) {
-      if (mp3Ref.current) {
-        mp3Ref.current.pause();
-      }
-      const rig = audioRef.current;
-      if (rig) rig.master.gain.setTargetAtTime(0, rig.context.currentTime, 0.45);
-      setSoundOn(false);
-      return;
-    }
-    // Try user's custom /ambient.mp3 first; fall back to ambient synth pad
+  const startAudio = async (): Promise<boolean> => {
+    if (userMutedRef.current) return false;
+    // Try custom /ambient.mp3 first; fall back to ambient synth pad
     try {
-      const check = await fetch("/ambient.mp3", { method: "HEAD" });
-      if (check.ok && (check.headers.get("content-type") || "").startsWith("audio")) {
-        if (!mp3Ref.current) {
+      if (!mp3Ref.current) {
+        const check = await fetch("/ambient.mp3", { method: "HEAD" });
+        if (check.ok && (check.headers.get("content-type") || "").startsWith("audio")) {
           const el = new Audio("/ambient.mp3");
           el.loop = true;
           el.volume = 0.35;
           mp3Ref.current = el;
         }
+      }
+      if (mp3Ref.current) {
         await mp3Ref.current.play();
         setSoundOn(true);
-        return;
+        return true;
       }
     } catch {
-      // Fall back to synthesized pad
+      // Blocked by browser autoplay policy or missing file
+      if (mp3Ref.current) return false;
     }
     try {
       let rig = audioRef.current;
@@ -153,9 +149,49 @@ const Navbar = () => {
       await rig.context.resume();
       rig.master.gain.setTargetAtTime(0.16, rig.context.currentTime, 1.4);
       setSoundOn(true);
+      return true;
     } catch {
-      setSoundOn(false);
+      return false;
     }
+  };
+
+  useEffect(() => {
+    let unlocked = false;
+    const tryUnlock = async () => {
+      if (unlocked || userMutedRef.current) return;
+      const ok = await startAudio();
+      if (ok) {
+        unlocked = true;
+        window.removeEventListener("pointerdown", tryUnlock);
+        window.removeEventListener("touchstart", tryUnlock);
+        window.removeEventListener("keydown", tryUnlock);
+      }
+    };
+    void tryUnlock();
+    window.addEventListener("pointerdown", tryUnlock, { passive: true });
+    window.addEventListener("touchstart", tryUnlock, { passive: true });
+    window.addEventListener("keydown", tryUnlock);
+    return () => {
+      window.removeEventListener("pointerdown", tryUnlock);
+      window.removeEventListener("touchstart", tryUnlock);
+      window.removeEventListener("keydown", tryUnlock);
+    };
+  }, []);
+
+  const toggleSound = async () => {
+    if (soundOn) {
+      userMutedRef.current = true;
+      if (mp3Ref.current) {
+        mp3Ref.current.pause();
+      }
+      const rig = audioRef.current;
+      if (rig) rig.master.gain.setTargetAtTime(0, rig.context.currentTime, 0.45);
+      setSoundOn(false);
+      return;
+    }
+    userMutedRef.current = false;
+    const ok = await startAudio();
+    if (!ok) setSoundOn(false);
   };
 
   return (
