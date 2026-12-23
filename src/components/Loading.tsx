@@ -115,27 +115,6 @@ const Loading = ({ percent }: { percent: number }) => {
               </div>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => handleEnter(false)}
-            style={{
-              background: "transparent",
-              border: "none",
-              color: "rgba(234, 229, 236, 0.58)",
-              fontFamily: "monospace",
-              fontSize: 11,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              cursor: loaded && !clicked ? "pointer" : "default",
-              opacity: loaded && !clicked ? 1 : 0,
-              pointerEvents: loaded && !clicked ? "auto" : "none",
-              transition: "opacity 0.5s ease 0.25s, color 0.2s ease",
-              padding: "6px 12px",
-            }}
-          >
-            continue muted
-          </button>
         </div>
       </div>
     </>
