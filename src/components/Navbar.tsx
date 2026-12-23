@@ -156,30 +156,19 @@ const Navbar = () => {
   };
 
   useEffect(() => {
-    let unlocked = false;
-    const tryUnlock = async (e?: Event) => {
-      if (unlocked || userMutedRef.current) return;
-      const target = e?.target as HTMLElement | null;
-      if (target?.closest?.("[data-sound-toggle]")) return;
-      const ok = await startAudio();
-      if (ok) {
-        unlocked = true;
-        window.removeEventListener("pointerdown", tryUnlock);
-        window.removeEventListener("click", tryUnlock);
-        window.removeEventListener("touchstart", tryUnlock);
-        window.removeEventListener("keydown", tryUnlock);
+    const onEnter = (e: Event) => {
+      const detail = (e as CustomEvent<{ sound?: boolean }>).detail;
+      if (detail?.sound) {
+        userMutedRef.current = false;
+        void startAudio();
+      } else {
+        userMutedRef.current = true;
+        setSoundOn(false);
       }
     };
-    void tryUnlock();
-    window.addEventListener("pointerdown", tryUnlock, { passive: true });
-    window.addEventListener("click", tryUnlock, { passive: true });
-    window.addEventListener("touchstart", tryUnlock, { passive: true });
-    window.addEventListener("keydown", tryUnlock);
+    window.addEventListener("portfolio:enter", onEnter);
     return () => {
-      window.removeEventListener("pointerdown", tryUnlock);
-      window.removeEventListener("click", tryUnlock);
-      window.removeEventListener("touchstart", tryUnlock);
-      window.removeEventListener("keydown", tryUnlock);
+      window.removeEventListener("portfolio:enter", onEnter);
     };
   }, []);
 

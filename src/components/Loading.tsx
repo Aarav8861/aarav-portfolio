@@ -10,28 +10,38 @@ const Loading = ({ percent }: { percent: number }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [clicked, setClicked] = useState(false);
 
-  if (percent >= 100) {
-    setTimeout(() => {
-      setLoaded(true);
-      setTimeout(() => {
-        setIsLoaded(true);
-      }, 1000);
-    }, 600);
-  }
+  useEffect(() => {
+    if (percent >= 100 && !loaded) {
+      const t = window.setTimeout(() => setLoaded(true), 450);
+      return () => window.clearTimeout(t);
+    }
+  }, [percent, loaded]);
 
   useEffect(() => {
+    if (!isLoaded) return;
+    let active = true;
     import("./utils/initialFX").then((module) => {
-      if (isLoaded) {
-        setClicked(true);
-        setTimeout(() => {
-          if (module.initialFX) {
-            module.initialFX();
-          }
-          setIsLoading(false);
-        }, 900);
-      }
+      if (!active) return;
+      setClicked(true);
+      window.setTimeout(() => {
+        if (module.initialFX) {
+          module.initialFX();
+        }
+        setIsLoading(false);
+      }, 900);
     });
-  }, [isLoaded]);
+    return () => {
+      active = false;
+    };
+  }, [isLoaded, setIsLoading]);
+
+  const handleEnter = (withSound: boolean) => {
+    if (!loaded || clicked) return;
+    window.dispatchEvent(
+      new CustomEvent("portfolio:enter", { detail: { sound: withSound } })
+    );
+    setIsLoaded(true);
+  };
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
     const { currentTarget: target } = e;
@@ -67,23 +77,65 @@ const Loading = ({ percent }: { percent: number }) => {
           </Marquee>
         </div>
         <div
-          className={`loading-wrap ${clicked && "loading-clicked"}`}
-          onMouseMove={(e) => handleMouseMove(e)}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 18,
+            position: "relative",
+            zIndex: 10,
+          }}
         >
-          <div className="loading-hover"></div>
-          <div className={`loading-button ${loaded && "loading-complete"}`}>
-            <div className="loading-container">
-              <div className="loading-content">
-                <div className="loading-content-in">
-                  Loading <span>{percent}%</span>
+          <div
+            className={`loading-wrap ${clicked ? "loading-clicked" : ""}`}
+            onMouseMove={(e) => handleMouseMove(e)}
+            onClick={() => handleEnter(true)}
+            role={loaded ? "button" : undefined}
+            tabIndex={loaded ? 0 : undefined}
+            onKeyDown={(e) => {
+              if (loaded && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                handleEnter(true);
+              }
+            }}
+            style={{ cursor: loaded && !clicked ? "pointer" : "default" }}
+          >
+            <div className="loading-hover"></div>
+            <div className={`loading-button ${loaded ? "loading-complete" : ""}`}>
+              <div className="loading-container">
+                <div className="loading-content">
+                  <div className="loading-content-in">
+                    Loading <span>{percent}%</span>
+                  </div>
                 </div>
+                <div className="loading-box"></div>
               </div>
-              <div className="loading-box"></div>
-            </div>
-            <div className="loading-content2">
-              <span>Welcome</span>
+              <div className="loading-content2">
+                <span>Enter</span>
+              </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => handleEnter(false)}
+            style={{
+              background: "transparent",
+              border: "none",
+              color: "rgba(234, 229, 236, 0.58)",
+              fontFamily: "monospace",
+              fontSize: 11,
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              cursor: loaded && !clicked ? "pointer" : "default",
+              opacity: loaded && !clicked ? 1 : 0,
+              pointerEvents: loaded && !clicked ? "auto" : "none",
+              transition: "opacity 0.5s ease 0.25s, color 0.2s ease",
+              padding: "6px 12px",
+            }}
+          >
+            continue muted
+          </button>
         </div>
       </div>
     </>
