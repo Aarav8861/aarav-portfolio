@@ -12,7 +12,68 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 
 export default function setSplitText() {
   ScrollTrigger.config({ ignoreMobileResize: true });
-  if (window.innerWidth < 900) return;
+  if (window.innerWidth < 900) {
+    // Match desktop SplitText reveal on mobile without altering desktop (>= 900px)
+    const mTitles: NodeListOf<ParaElement> = document.querySelectorAll(".about-section .title");
+    const mParas: NodeListOf<ParaElement> = document.querySelectorAll(".about-section .para");
+
+    mTitles.forEach((title: ParaElement) => {
+      if (title.anim) {
+        title.anim.progress(1).kill();
+        title.split?.revert();
+      }
+      title.split = new SplitText(title, {
+        type: "chars,lines",
+        linesClass: "split-line",
+      });
+      title.anim = gsap.fromTo(
+        title.split.chars,
+        { autoAlpha: 0, y: 50, rotate: 10 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          rotate: 0,
+          duration: 0.75,
+          ease: "power2.out",
+          stagger: 0.03,
+          scrollTrigger: {
+            trigger: title.parentElement?.parentElement,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+        }
+      );
+    });
+
+    mParas.forEach((para: ParaElement) => {
+      para.classList.add("visible");
+      if (para.anim) {
+        para.anim.progress(1).kill();
+        para.split?.revert();
+      }
+      para.split = new SplitText(para, {
+        type: "lines,words",
+        linesClass: "split-line",
+      });
+      para.anim = gsap.fromTo(
+        para.split.words,
+        { autoAlpha: 0, y: 40 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.85,
+          ease: "power3.out",
+          stagger: 0.015,
+          scrollTrigger: {
+            trigger: para.parentElement?.parentElement,
+            start: "top 82%",
+            toggleActions: "play none none none",
+          },
+        }
+      );
+    });
+    return;
+  }
   const paras: NodeListOf<ParaElement> = document.querySelectorAll(".para");
   const titles: NodeListOf<ParaElement> = document.querySelectorAll(".title");
 
