@@ -38,8 +38,8 @@ const About = () => {
           Boston Scientific, and engineer zero-trust AI gateways like CHAMBER.
           I thrive where hard distributed-systems problems meet real-world
           impact. Whether orchestrating autonomous agents or hardening
-          production backends, I care deeply about correctness, speed, and
-          craft.
+          production backends, I care deeply about correctness,{" "}
+          <span style={{ whiteSpace: "nowrap" }}>speed, and craft.</span>
         </p>
 
         <div
