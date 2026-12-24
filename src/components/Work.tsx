@@ -216,10 +216,36 @@ const Work = () => {
         ease: "none",
       });
 
+      let roTimer: number | undefined;
+      let lastHeight = 0;
+      const scheduleRefresh = () => {
+        if (roTimer) window.clearTimeout(roTimer);
+        roTimer = window.setTimeout(() => ScrollTrigger.refresh(), 160);
+      };
+
+      const smoothContent = document.getElementById("smooth-content");
+      const ro =
+        typeof ResizeObserver !== "undefined" && smoothContent
+          ? new ResizeObserver((entries) => {
+              const h = entries[0]?.contentRect.height ?? 0;
+              if (Math.abs(h - lastHeight) > 4) {
+                lastHeight = h;
+                scheduleRefresh();
+              }
+            })
+          : null;
+      if (ro && smoothContent) ro.observe(smoothContent);
+
+      window.addEventListener("load", scheduleRefresh);
       const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+      const refreshTimer2 = window.setTimeout(() => ScrollTrigger.refresh(), 1200);
 
       return () => {
+        window.removeEventListener("load", scheduleRefresh);
+        if (roTimer) window.clearTimeout(roTimer);
         window.clearTimeout(refreshTimer);
+        window.clearTimeout(refreshTimer2);
+        ro?.disconnect();
         timeline.kill();
         ScrollTrigger.getById("work")?.kill();
         void translateX;
